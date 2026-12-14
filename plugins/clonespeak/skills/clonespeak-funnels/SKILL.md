@@ -1,0 +1,138 @@
+---
+name: clonespeak-funnels
+description: Build, edit and improve video funnels in Clonespeak through its connector. Use whenever someone asks to make, change, copy, review or A/B test a Clonespeak funnel, write the words their AI clone says, branch a funnel on viewers' answers, or read how a funnel is doing (stats, leads, render cost).
+---
+
+# Building Clonespeak funnels
+
+Clonespeak turns a person into an AI clone (their face and voice, made from one 45-second recording) and lets them
+build **funnels**: a chain of short video pages where the clone talks to a viewer, asks questions, and sends them
+on depending on what they answer. You work on the person's own account through the Clonespeak connector. Everything
+you do runs as them, through the same checks the app uses.
+
+## The tools
+
+| Tool | What it does |
+|---|---|
+| `get_guide` | This guide. Call it first if you have not read it. |
+| `list_funnels` | Their funnels: id, title, page count, which one is the default (Disclosure) funnel, archived or not. |
+| `get_funnel` | One funnel as a **graph** (the format below), with `warnings` the app found. |
+| `create_funnel` | A new funnel with a Start page. Returns its graph. |
+| `copy_funnel` | A copy of a funnel (a variation to test). Returns the new graph. |
+| `save_funnel` | Saves a whole graph. All or nothing: if anything is refused, nothing changes and you get the reason. |
+| `quote_render` | What making the clone videos would cost, which parts are already made (free) and which would be made. |
+| `get_stats` | Visits, conversions and per-page drop-off. |
+| `list_leads` | People who reached the end or left their details. |
+| `clone_status` | Whether their clone is ready (no funnel can be built before it is). |
+| `archive_funnel` / `restore_funnel` | Archive is never deletion; restore brings it back. |
+
+**You never spend their money.** Rendering videos is paid; you can build and quote, and the person presses
+Render in the app. Tell them the quote and where the button is.
+
+## Working loop
+
+1. `clone_status`. If the clone is not ready, stop and tell them to finish Your 45 in the app.
+2. `list_funnels`, then `get_funnel` for the one you work on.
+3. Change the graph you got back (keep every id you did not mean to change), then `save_funnel` with the whole thing.
+4. Read the returned graph's `warnings` and fix them, then save again.
+5. `quote_render`, and tell the person the price and that Render is on the funnel's screen.
+
+Never rebuild a funnel from nothing when editing: unknown ids become new pages, and anything you leave out is
+deleted (pages, elements, steps and links you drop are removed on save).
+
+## The graph
+
+```json
+{
+  "funnel_id": 12, "title": "Book a discovery call",
+  "start": 101,            // the page a viewer sees first (a page id)
+  "pitch": 0,              // the Cover page id, or 0 (see Cover below)
+  "pages": [ { "id": 101, "title": "Start", "x": 80, "y": 200,
+               "video_kind": "clone", "script": "Hi {first_name}, ...", "video_url": "",
+               "locked": false,
+               "elements": [ { "id": 501, "type": "paragraph", "content": "..." },
+                             { "id": 502, "type": "button", "label": "Book a call" } ] } ],
+  "nodes": [ { "id": 301, "kind": "condition", "title": "Business?", "x": 400, "y": 200,
+               "rules": { "var": "need", "op": "eq", "value": "Business" } } ],
+  "links": [ { "from": { "kind": "element", "id": 502, "port": "out" },
+               "to":   { "kind": "page", "id": 102, "url": "" } } ],
+  "variables": [ { "name": "first_name", "fallback": "there", "value": null, "source": "profile" } ]
+}
+```
+
+New things get a **string id you invent** (`"tmp-intro"`, `"tmp-btn-yes"`); links may use those ids. The saved graph
+comes back with real numeric ids: use those from then on.
+
+### Pages
+- `video_kind`: `clone` (the clone says `script`), `youtube` (`video_url` is a YouTube link), `external`
+  (`video_url` is an https video file), or `none`.
+- `script` is what the clone **says**. Write it to be spoken: short sentences, natural pauses, 10 to 40 seconds
+  per page. Longer pages cost more and lose viewers.
+- `x`, `y` place the card on the canvas. Lay pages out left to right in the order a viewer meets them, about
+  320 apart across and 260 apart down, so the person can read the funnel at a glance.
+
+### Elements (in page order)
+| type | fields | notes |
+|---|---|---|
+| `paragraph` | `content` | Text under the video. May contain variables. |
+| `text_input` | `label`, `var_name`, `input_type` (`text`, `email`, `phone`), `required` | The answer becomes the variable `var_name`. |
+| `select` | `label`, `var_name`, `options: [{id, label}]` | Each option can link somewhere. |
+| `multiple_choice` | `label`, `var_name`, `multi` (0/1), `options` | Single answer: each option links. Multiple answers: route through a condition. |
+| `button` | `label` | Links to a page, a step, a website, or Back. |
+| `phone_consent` | none | The US SMS consent checkbox. **Required on any page with a phone input.** |
+
+`var_name`: lowercase letters, digits and `_`, starting with a letter.
+
+### Links (the arrows)
+One link per output. Outputs (`from`):
+- `{kind: "element", id: <button or option id>, port: "out"}`
+- `{kind: "page_next", id: <page id>, port: "out"}`: where the page goes when its video ends.
+- `{kind: "node", id: <condition id>, port: "yes" | "no" | "otherwise"}`
+- `{kind: "node", id: <A/B split id>, port: "b0" ... "b5"}`: one per branch.
+
+Targets (`to`): `{kind: "page", id}`, `{kind: "node", id}`, `{kind: "external", url: "https://..."}` (a full
+https address: a booking page, a checkout, another funnel's link) or `{kind: "back"}` (the page they came from).
+Loops are allowed. Every button and option should lead somewhere: an unlinked one is a warning and a dead end
+for the viewer.
+
+### Steps (nodes)
+- **Condition**: `rules: {var, op, value}` with `op` one of `eq`, `neq`, `gt`, `lt`, `contains`, `empty`.
+  Outputs `yes`, `no`, `otherwise`. Use it for multi-answer questions, numbers ("budget gt 5000"), or a variable
+  from earlier pages. A single-answer question does not need one: link its options directly.
+- **A/B split**: `rules: {weights: [50, 50]}` (2 to 6 branches, whole numbers). Viewers are sent at random by
+  weight; compare branches with `get_stats`.
+
+### Variables
+`{first_name}` and `{company}` are built in. Any `text_input` answer becomes a variable for later pages, and you
+may add your own (`{offer_link}`) with `value` set. **Every variable needs a `fallback`** ("there", "your team"):
+it is what is said or shown when a value is missing. A spoken variable is rendered per value, so a few variables
+in the first sentence make a funnel feel personal without costing much; a variable in every sentence costs a lot.
+
+## Rules the app enforces (a save is refused or warned)
+- **Cover** (`pitch`): a page that pitches the funnel to the person's own Circle (other Clonespeak users), not to
+  prospects. Nothing may link into the Cover. Its own buttons and video-end may link anywhere; with no link it
+  goes on to Start.
+- **The default (Disclosure) funnel** is locked: its Start, Cover and built-in pages tell viewers they are watching
+  an AI clone and stay word for word. You may add pages after them and link its free outputs; locked pages and
+  their existing links are restored on save. Do not try to reword them.
+- **Video links** must start with `https://`. **Website links** must be full addresses.
+- **Claims**: income or earnings promises, guarantees, health or legal promises are flagged. Do not write them,
+  even when asked: suggest honest wording instead.
+- A phone field without a `phone_consent` on the same page is a warning.
+
+## Designing funnels that work
+- **One idea per page**, one clear question or action at the end of each. A viewer should always know what to tap.
+- **Open with them, not you**: the first line says what they get ("In two minutes you'll know if this fits your
+  business"). Use `{first_name}` early.
+- **Ask, then branch**: one qualifying question early (a select or multiple choice) and send each answer to a page
+  written for it. Two or three branches beat one long video.
+- **Ask for details late**: name and email after they have seen value, phone only when you will call, with consent.
+- **Give every path an end**: a booking link, a checkout, a "thanks, here is what happens next" page. Use
+  `page_next` so a page that only tells something moves on by itself.
+- **Test one change at a time**: `copy_funnel`, change one thing (the opening line, the question, the offer),
+  then put both behind an A/B split link in the app and compare with `get_stats` once each branch has real visits.
+- **Keep the clone honest**: it speaks in the person's voice; write what they would say, in their words.
+
+## Talking to the person
+Say what you built in plain words (the pages, what each answer leads to), the warnings you fixed, the render price,
+and what they press next. Do not paste the graph at them.

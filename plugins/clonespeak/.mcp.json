@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "clonespeak": {
+      "type": "http",
+      "url": "https://clonespeak.com/clonespeak/api/index.php?mcp=1"
+    }
+  }
+}

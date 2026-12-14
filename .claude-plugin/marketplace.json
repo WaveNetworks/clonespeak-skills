@@ -1,0 +1,14 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "clonespeak",
+  "description": "Clonespeak for Claude: build video funnels where your AI clone talks to viewers.",
+  "owner": { "name": "Clonespeak" },
+  "plugins": [
+    {
+      "name": "clonespeak",
+      "source": "./plugins/clonespeak",
+      "description": "The Clonespeak connector (sign in once) and the funnel-building skill.",
+      "homepage": "https://clonespeak.com"
+    }
+  ]
+}
