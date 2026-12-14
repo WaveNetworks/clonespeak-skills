@@ -1,0 +1,33 @@
+# Keeps the skill in step with Clonespeak: fetches the public skill download every hour and commits it if it changed.
+# No credentials: the download is public, and the commit uses this repository's own token.
+name: Sync skill from Clonespeak
+on:
+  schedule: [{ cron: '17 * * * *' }]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch the skill
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 3 -o /tmp/skill.zip 'https://clonespeak.com/clonespeak/api/index.php?action=csAgentSkillZip'
+          rm -rf /tmp/s && mkdir /tmp/s && unzip -q /tmp/skill.zip -d /tmp/s
+          f=/tmp/s/clonespeak-funnels/SKILL.md
+          head -1 "$f" | grep -qx -- '---' && grep -q '^name: clonespeak-funnels$' "$f" || { echo '::error::download is not the skill'; exit 1; }
+          cp "$f" plugins/clonespeak/skills/clonespeak-funnels/SKILL.md
+      - name: Commit and release if changed
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git diff --quiet && { echo 'no change'; exit 0; }
+          git config user.name 'clonespeak-sync'
+          git config user.email 'clonespeak-sync@users.noreply.github.com'
+          git commit -qam 'Sync the funnel skill from Clonespeak'
+          git push -q
+          (cd plugins/clonespeak/skills && zip -qr /tmp/clonespeak-funnels.zip clonespeak-funnels)
+          gh release upload v1 /tmp/clonespeak-funnels.zip --clobber
