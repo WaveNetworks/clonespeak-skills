@@ -66,8 +66,13 @@ comes back with real numeric ids: use those from then on.
 ### Pages
 - `video_kind`: `clone` (the clone says `script`), `youtube` (`video_url` is a YouTube link), `external`
   (`video_url` is an https video file), or `none`.
+- Give every page a video: `clone` with a `script`, unless the person asks for a text-only page. A page without one is
+  marked incomplete on their map, and `quote_render` lists it under `incomplete_pages`. Fix those before you tell them to generate.
 - `script` is what the clone **says**. Write it to be spoken: short sentences, natural pauses, 10 to 40 seconds
   per page. Longer pages cost more and lose viewers.
+- `shapes` (clone pages): which versions of the video are made. `tall` (the default) is what every viewer sees. `wide` is
+  for YouTube and websites, `both` makes two videos: twice the time and up to twice the price. Use `wide` or `both` only when the
+  person wants to download a wide video.
 - `x`, `y` place the card on the canvas. Lay pages out left to right in the order a viewer meets them, about
   320 apart across and 260 apart down, so the person can read the funnel at a glance.
 
@@ -87,6 +92,9 @@ comes back with real numeric ids: use those from then on.
 One link per output. Outputs (`from`):
 - `{kind: "element", id: <button or option id>, port: "out"}`
 - `{kind: "page_next", id: <page id>, port: "out"}`: where the page goes when its video ends.
+- `{kind: "page_next", id: <page id>, port: "submit"}`: where the page goes when the viewer sends its form (the player
+  shows a Continue button). On a page with questions use this and leave `out` unlinked: linking `out` too moves
+  viewers on when the video ends, before they have finished answering.
 - `{kind: "node", id: <condition id>, port: "yes" | "no" | "otherwise"}`
 - `{kind: "node", id: <A/B split id>, port: "b0" ... "b5"}`: one per branch.
 
