@@ -20,6 +20,7 @@ you do runs as them, through the same checks the app uses.
 | `create_funnel` | A new funnel with a Start page. Returns its graph. |
 | `copy_funnel` | A copy of a funnel (a variation to test). Returns the new graph. |
 | `save_funnel` | Saves a whole graph. All or nothing: if anything is refused, nothing changes and you get the reason. |
+| `start_video_upload` | A one-time address to send an edited video to, for a page (see Editing a page's video). |
 | `quote_render` | What making the clone videos would cost, which parts are already made (free) and which would be made. |
 | `get_stats` | Visits, conversions and per-page drop-off. |
 | `list_leads` | People who reached the end or left their details. |
@@ -75,6 +76,25 @@ comes back with real numeric ids: use those from then on.
   person wants to download a wide video.
 - `x`, `y` place the card on the canvas. Lay pages out left to right in the order a viewer meets them, about
   320 apart across and 260 apart down, so the person can read the funnel at a glance.
+
+### Editing a page's video
+The app makes the clone talk; you can do the editing. Slides, graphics, captions, B-roll, music, several clips in one:
+1. `get_funnel`. A clone page whose video is made has `video_src`: download that file (an MP4). No `video_src` means it
+   is not made yet, so the person has to press Generate first.
+2. Edit it with your own tools. Keep 9:16 for a page (a wide video is cropped or small on a phone), keep the sound, and export **MP4, H.264
+   video, AAC sound, with the index at the front** (`ffmpeg ... -c:v libx264 -pix_fmt yuv420p -c:a aac -movflags +faststart`).
+   At most 200 MB and 15 minutes.
+3. `start_video_upload`, then send the file: `curl -T video.mp4 "<upload_url>"`. The answer holds its `video_url`.
+4. Set the page to `video_kind: "external"` with that `video_url`, **leave `script` as it is**, and `save_funnel`. To go
+   back to the plain clone video, set `video_kind` to `clone` again: with the same script it is already made, so it is free.
+
+Good to know, and worth telling the person:
+- An edited video is the same for everyone: `{first_name}` is not said per viewer in it.
+- Only edit video of the person themself, and do not change what they say. Keep the words "AI" honest: if the video is
+  also posted elsewhere, it must be labelled as AI-made there (editing removes the file's hidden "made with AI" record).
+- Someone who copies the funnel gets the script said by their own clone, not this video.
+- If you cannot send files from where you run, a YouTube link (`video_kind: "youtube"`) or any direct https MP4 link
+  works too. YouTube pages also count what was watched and move on at the end.
 
 ### Elements (in page order)
 | type | fields | notes |
