@@ -174,6 +174,11 @@ then `set_slide_words` per slide:
 
 - **Spoken, not read.** Don't recite the slide: say what the slide means for the viewer, in the person's voice, first
   person. No bullets, headings, symbols or stage directions; numbers as they would be said.
+- **Delivery cues on the Expressive voice.** When `get_presentation` shows `voice: v3` (Expressive in the app), a cue in
+  square brackets right before the words it colours shapes how they're said: `[warmly] Hi, I'm {first_name}.`,
+  `[curious] Have you ever…?`, `[confident]`, `[thoughtful]`, `[upbeat]`. A few per presentation, on the moments that
+  carry feeling (the hello, a question, a story, the close); never on prices, pay or disclaimers. Cues aren't spoken or
+  charged, and the standard voice leaves them out.
 - **Short.** About 2.5 words a second; most slides one to four sentences. A dense slide gets its one point, not all of it.
   New speech is paid when the person makes the video, so length is their money. Voice-over slides cost a quarter of
   talking ones (circle, presenter): keep the clone talking where it earns attention, like the opening and close.
