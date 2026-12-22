@@ -174,6 +174,8 @@ then `set_slide_words` per slide:
 
 - **Spoken, not read.** Don't recite the slide: say what the slide means for the viewer, in the person's voice, first
   person. No bullets, headings, symbols or stage directions; numbers as they would be said.
+- **Whole sentences, never the headline as fragments.** "Your opportunity. Your independence." read aloud sounds
+  robotic; "This is about your opportunity and your independence." sounds like a person.
 - **Delivery cues on the Expressive voice.** When `get_presentation` shows `voice: v3` (Expressive in the app), a cue in
   square brackets right before the words it colours shapes how they're said: `[warmly] Hi, I'm {first_name}.`,
   `[curious] Have you ever…?`, `[confident]`, `[thoughtful]`, `[upbeat]`. A few per presentation, on the moments that
