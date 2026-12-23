@@ -107,8 +107,8 @@ Good to know, and worth telling the person:
 | `paragraph` | `content` | Text under the video. May contain variables. |
 | `text_input` | `label`, `var_name`, `input_type` (`text`, `email`, `phone`), `required` | The answer becomes the variable `var_name`. |
 | `select` | `label`, `var_name`, `options: [{id, label}]` | Each option can link somewhere. |
-| `multiple_choice` | `label`, `var_name`, `multi` (0/1), `options` | Single answer: each option links. Multiple answers: route through a condition. |
-| `button` | `label` | Links to a page, a step, a website, or Back. |
+| `multiple_choice` | `label`, `var_name`, `multi` (0/1), `options` | A question on the page's form: the answer is kept in `var_name`. The viewer picks and presses Continue; the page's `page_next` `submit` link decides where to go, so to go different ways by the answer, link `submit` to a condition on `var_name`. Its options don't link. |
+| `button` | `label` | Links to a page, a step, a website, or Back. **Choices that only take the viewer somewhere ("what would you like to see first?") are buttons, one per place, never a multiple choice** (owner 2026-12-22: "it's odd to show multiple choices as buttons instead of using buttons"). |
 | `phone_consent` | none | The US SMS consent checkbox. **Required on any page with a phone input.** |
 
 `var_name`: lowercase letters, digits and `_`, starting with a letter.
@@ -125,6 +125,10 @@ One link per output. Outputs (`from`):
 
 Targets (`to`): `{kind: "page", id}`, `{kind: "node", id}`, `{kind: "external", url: "https://..."}` (a full
 https address: a booking page, a checkout, another funnel's link) or `{kind: "back"}` (the page they came from).
+**Book a call with me**: link the button to `{kind: "external", url: "https://clonespeak.com/clonespeak/f/?book=1"}`, never
+to the person's own scheduler address. The player opens the funnel owner's saved booking link (Profile › My booking link:
+Lunacal, Zoom Scheduler, Calendly...), so copies of the funnel book calls with whoever owns the copy. Until the owner has
+saved one, viewers don't see that button: tell the person to add their booking link.
 Loops are allowed. Every button and option should lead somewhere: an unlinked one is a warning and a dead end
 for the viewer.
 
