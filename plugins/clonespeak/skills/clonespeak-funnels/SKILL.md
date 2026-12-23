@@ -145,11 +145,13 @@ for the viewer.
   from earlier pages. A single-answer question does not need one: link its options directly.
 - **A/B split**: `rules: {weights: [50, 50]}` (2 to 6 branches, whole numbers). Viewers are sent at random by
   weight; compare branches with `get_stats`.
-- **Note**: `kind: "note"`, `title`, `rules: {text, label, url, color}`. Words on the map for anyone it is shared with (the
+- **Note**: `kind: "note"`, `title`, `rules: {text, label, url, color, shape, w, h}`. Words on the map for anyone it is shared with (the
   shared map shows them), never part of the viewer's path: no links in or out. `url` is the referral stand-in
   (`…/f/?invite=1`), the booking stand-in (`…/f/?book=1`) or an `https://` address; `label` is the button's words.
   Use notes to sell what the funnel does and send people to sign up under the owner's link.
-  `color` is the sticky-note paper: yellow, pink, green, blue or orange (empty = picked from the note id).
+  `color` is the sticky-note paper: yellow, pink, green, blue or orange (empty = picked from the note id). `shape` is
+  `wide` (the default), `square` or `tall`; `w`/`h` (map pixels, 160-800 x 120-1200) are a size the person dragged, so
+  leave them as they are. The whole text always shows on the map.
 - Every map has one Cover (`pitch`); the app adds it when a map without one is opened.
 - **Cover settings**: a variable with `source: "owner"` and a `value` is a setting the owner types once on the Cover
   (like `enrollment_link`). A link `to: {kind: "external", url: "{enrollment_link}"}` (or a note's `url`) opens that
