@@ -129,6 +129,13 @@ https address: a booking page, a checkout, another funnel's link) or `{kind: "ba
 to the person's own scheduler address. The player opens the funnel owner's saved booking link (Profile › My booking link:
 Lunacal, Zoom Scheduler, Calendly...), so copies of the funnel book calls with whoever owns the copy. Until the owner has
 saved one, viewers don't see that button: tell the person to add their booking link.
+**My Clonespeak referral link**: `{kind: "external", url: "https://clonespeak.com/clonespeak/f/?invite=1"}`. The player
+swaps in the funnel owner's own invite link (sign-ups make a clone and join their Circle); copies use their owner's.
+**Pictures**: an element `{type: "image", content: "<picture address>", label: "<what it shows>"}`. Only pictures the
+person added in the app (addresses like `https://clonespeak.com/clonespeak/f/?img=...`) are kept; any other address is
+dropped on save. You can't upload one: keep the ones already there, or ask the person to add the picture in the app.
+**My original recording** as a page's video: `video_kind: "external"`, `video_url: "https://clonespeak.com/clonespeak/f/?real=me"`.
+The player plays the funnel owner's own Your 45 recording, labelled as the real person, not AI; copies play their owner's.
 Loops are allowed. Every button and option should lead somewhere: an unlinked one is a warning and a dead end
 for the viewer.
 
@@ -138,6 +145,16 @@ for the viewer.
   from earlier pages. A single-answer question does not need one: link its options directly.
 - **A/B split**: `rules: {weights: [50, 50]}` (2 to 6 branches, whole numbers). Viewers are sent at random by
   weight; compare branches with `get_stats`.
+- **Note**: `kind: "note"`, `title`, `rules: {text, label, url, color}`. Words on the map for anyone it is shared with (the
+  shared map shows them), never part of the viewer's path: no links in or out. `url` is the referral stand-in
+  (`…/f/?invite=1`), the booking stand-in (`…/f/?book=1`) or an `https://` address; `label` is the button's words.
+  Use notes to sell what the funnel does and send people to sign up under the owner's link.
+  `color` is the sticky-note paper: yellow, pink, green, blue or orange (empty = picked from the note id).
+- Every map has one Cover (`pitch`); the app adds it when a map without one is opened.
+- **Cover settings**: a variable with `source: "owner"` and a `value` is a setting the owner types once on the Cover
+  (like `enrollment_link`). A link `to: {kind: "external", url: "{enrollment_link}"}` (or a note's `url`) opens that
+  setting's https address; with no address the button is hidden from viewers and the map warns. Prefer these over
+  pasting the same address into many buttons: a copier changes it in one place.
 
 ### Variables
 `{first_name}` and `{company}` are built in. Any `text_input` answer becomes a variable for later pages, and you
